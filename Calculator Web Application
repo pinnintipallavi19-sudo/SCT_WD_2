@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Blue Background Calculator</title>
+    <style>
+        :root {
+            --bg-color: #f0f9ff;    
+            --calc-bg: #ffffff;      
+            --display-bg: #0369a1;   
+            --btn-num: #e0f2fe;      
+            --btn-op: #38bdf8;       
+            --btn-text: #0c4a6e;    
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s ease;
+        }
+
+        .calculator {
+            background-color: var(--calc-bg);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        #history {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-align: right;
+            margin-bottom: 0.5rem;
+            min-height: 1.2rem;
+            overflow-x: auto;
+        }
+
+        #display {
+            background-color: var(--display-bg);
+            color: #ffffff;
+            padding: 1rem;
+            text-align: right;
+            font-size: 2rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            min-height: 3rem;
+            word-wrap: break-word;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        button {
+            padding: 1rem;
+            font-size: 1.25rem;
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+            background-color: var(--btn-num);
+            color: var(--btn-text);
+            transition: all 0.2s ease;
+        }
+
+        button:hover { 
+            background-color: #bae6fd; 
+            opacity: 0.9;
+        }
+        button:active { transform: scale(0.95); }
+        .operator { background-color: var(--btn-op); color: white; }
+        .span-two { grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div id="history"></div>
+        <div id="display">0</div>
+        <div class="buttons">
+            <button onclick="clearDisplay()">AC</button>
+            <button onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendOperator('/')">/</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="calculate()" style="grid-row: span 2;" class="operator">=</button>
+            
+            <button class="span-two" onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const displayElement = document.getElementById('display');
+        const historyElement = document.getElementById('history');
+        let currentInput = '0';
+
+        function updateDisplay() {
+            displayElement.innerText = currentInput;
+        }
+
+        function appendNumber(num) {
+            if (currentInput === '0' && num !== '.') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            historyElement.innerText = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+             
+                const result = new Function('return ' + currentInput)();
+                historyElement.innerText = currentInput + ' =';
+                currentInput = String(result);
+            } catch (e) {
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+    </script>
+
+</body>
+</html>
